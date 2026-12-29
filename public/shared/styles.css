@@ -1,0 +1,342 @@
+:root {
+  --bg-deep: #0b0d12;
+  --bg-panel: #141821;
+  --bg-card: #1b212d;
+  --bg-elevated: #232a38;
+  --border-subtle: rgba(212, 175, 106, 0.18);
+  --border-strong: rgba(212, 175, 106, 0.45);
+
+  --gold: #d4af6a;
+  --gold-bright: #f0cf8b;
+  --parchment: #f3ead7;
+  --text-main: #f4f1ea;
+  --text-muted: #9da6b8;
+
+  --liberal: #2d7ff9;
+  --liberal-dark: #14366b;
+  --liberal-glow: rgba(45, 127, 249, 0.35);
+
+  --fascist: #d9383a;
+  --fascist-dark: #631618;
+  --fascist-glow: rgba(217, 56, 58, 0.35);
+
+  --hitler: #ff5b2e;
+  --success: #2fb36d;
+  --danger: #e2474b;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #080b14;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(45, 127, 249, 0.22), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 86% 84%, rgba(217, 56, 58, 0.22), transparent 62%),
+    radial-gradient(circle at 50% 42%, rgba(212, 175, 106, 0.11), transparent 55%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(212, 175, 106, 0.024) 0px,
+      rgba(212, 175, 106, 0.024) 1px,
+      transparent 1px,
+      transparent 34px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(212, 175, 106, 0.024) 0px,
+      rgba(212, 175, 106, 0.024) 1px,
+      transparent 1px,
+      transparent 34px
+    ),
+    linear-gradient(145deg, #0b1020 0%, #090b13 50%, #150b12 100%);
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--gold-bright);
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #d4af6a, #b3893f);
+  color: #111318;
+  box-shadow: 0 4px 18px rgba(212, 175, 106, 0.28);
+}
+
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-strong);
+  color: var(--parchment);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: rgba(212, 175, 106, 0.12);
+}
+
+.btn-liberal {
+  background: linear-gradient(135deg, #3588ff, #1b5ec7);
+  color: #fff;
+  box-shadow: 0 6px 20px var(--liberal-glow);
+}
+
+.btn-fascist {
+  background: linear-gradient(135deg, #e54446, #a31f21);
+  color: #fff;
+  box-shadow: 0 6px 20px var(--fascist-glow);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #35c477, #228e54);
+  color: #08180f;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #e64c4e, #9f2224);
+  color: #fff;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.84rem;
+}
+
+.btn-lg {
+  padding: 16px 24px;
+  font-size: 1.08rem;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge-gold {
+  background: rgba(212, 175, 106, 0.16);
+  color: var(--gold-bright);
+  border: 1px solid rgba(212, 175, 106, 0.4);
+}
+
+.badge-liberal {
+  background: rgba(45, 127, 249, 0.18);
+  color: #82b7ff;
+  border: 1px solid rgba(45, 127, 249, 0.45);
+}
+
+.badge-fascist {
+  background: rgba(217, 56, 58, 0.2);
+  color: #ff8e8f;
+  border: 1px solid rgba(217, 56, 58, 0.45);
+}
+
+.badge-muted {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.toast-banner {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #232a38;
+  border: 1px solid var(--gold);
+  color: var(--parchment);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 999;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  animation: fadeSlideUp 0.2s ease;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Landing page */
+.portal-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 36px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.portal-hero {
+  text-align: center;
+  padding: 20px 10px 8px;
+}
+
+.portal-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  margin: 10px 0 12px;
+  letter-spacing: 0.03em;
+  color: var(--parchment);
+}
+
+.portal-hero p {
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.portal-card {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-card h2 {
+  font-family: var(--font-display);
+  margin: 0;
+  color: var(--gold-bright);
+  font-size: 1.45rem;
+}
+
+.portal-card p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.inline-join-form {
+  display: flex;
+  gap: 10px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input-field:focus {
+  border-color: var(--gold);
+}
+
+.code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.how-it-works {
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.how-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.how-step strong {
+  color: var(--gold-bright);
+  font-size: 0.96rem;
+}
+
+.how-step span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}

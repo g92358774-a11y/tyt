@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Chancellor — Main Table</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+  <link rel="stylesheet" href="/shared/host.css" />
+</head>
+<body>
+  <div class="table-viewport">
+    <!-- Minimal Slim Top Bar -->
+    <header class="host-hud-bar">
+      <div class="hud-left">
+        <a href="/" class="badge badge-gold">⚖️ Secret Chancellor</a>
+        <div class="room-pill-mini">
+          <span>ROOM</span>
+          <strong id="roomCodeText">----</strong>
+        </div>
+        <span id="roundPill" class="badge badge-muted hidden">Round 1</span>
+      </div>
+
+      <div class="hud-center">
+        <span id="phaseBannerPill" class="phase-pill">WAITING FOR PLAYERS</span>
+        <button id="skipRevealBtn" class="btn btn-gold btn-sm hidden" type="button">Next →</button>
+      </div>
+
+      <div class="hud-right">
+        <button id="logToggleBtn" class="btn btn-outline btn-sm hidden" type="button">📜 Log</button>
+        <button id="narratorToggleBtn" class="btn btn-outline btn-sm" type="button" title="Toggle Announcer Voice">🗣️ Voice</button>
+        <button id="soundToggleBtn" class="btn btn-outline btn-sm" type="button">🔊</button>
+        <button id="resetGameBtn" class="btn btn-outline btn-sm hidden" type="button">↺ Lobby</button>
+      </div>
+    </header>
+
+    <!-- THE ANIMATED COUNCIL TABLE ARENA -->
+    <main id="tableArena" class="table-arena">
+      <!-- Radial Seats around the table (used in both Lobby & Active Game!) -->
+      <div id="tableRim" class="table-felt">
+        <div class="table-inner-ring"></div>
+
+        <!-- Center Content: Lobby QR OR Active Game Boards -->
+        <div id="lobbyCenter" class="table-center-lobby">
+          <div class="lobby-qr-wrap">
+            <div id="qrFrame" class="qr-frame-compact">
+              <span style="color:#333;font-size:0.8rem;font-weight:700;">QR…</span>
+            </div>
+            <div class="lobby-join-meta">
+              <div class="big-room-code-compact" id="bigRoomCode">----</div>
+              <div class="invite-url-row">
+                <input id="inviteUrlInput" class="input-field" type="text" readonly />
+                <button id="copyInviteBtn" class="btn btn-gold btn-sm" type="button">Copy</button>
+              </div>
+              <p id="networkHint" class="hint-compact"></p>
+              <div class="lobby-controls-row">
+                <button id="addBotBtn" class="btn btn-outline btn-sm" type="button">+ Bot</button>
+                <button id="fillBotsBtn" class="btn btn-outline btn-sm" type="button">Fill 5</button>
+                <button id="startGameBtn" class="btn btn-gold btn-sm" type="button" disabled>
+                  Start (<span id="playerCountText">0</span>/10)
+                </button>
+              </div>
+              <details class="tunnel-details">
+                <summary>Public URL override</summary>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <input id="customOriginInput" class="input-field" style="padding:5px 8px;font-size:0.76rem;" placeholder="https://..." />
+                  <button id="applyOriginBtn" class="btn btn-outline btn-sm" type="button">Set</button>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Game Center Boards -->
+        <div id="boardsCenter" class="table-center-boards hidden">
+          <!-- Victory Overlay -->
+          <div id="gameOverBanner" class="gameover-overlay hidden">
+            <span id="winnerTag" class="badge"></span>
+            <h2 id="winnerTitle"></h2>
+            <p id="winnerReason"></p>
+            <button id="playAgainBtn" class="btn btn-gold" type="button">Play Again</button>
+          </div>
+
+          <!-- Liberal Track -->
+          <div class="board-track liberal">
+            <div class="track-label-row">
+              <span>🕊️ LIBERAL</span>
+              <span id="liberalCountLabel">0 / 5</span>
+            </div>
+            <div id="liberalSlots" class="slots-row slots-5"></div>
+          </div>
+
+          <!-- Fascist Track -->
+          <div class="board-track fascist">
+            <div class="track-label-row">
+              <span>🦅 FASCIST</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span id="vetoUnlockedBadge" class="badge badge-gold hidden">⚖️ VETO</span>
+                <span id="fascistCountLabel">0 / 6</span>
+              </div>
+            </div>
+            <div id="fascistSlots" class="slots-row slots-6"></div>
+          </div>
+
+          <!-- Physical Draw Pile + Election Tracker + Discard Pile -->
+          <div class="table-deck-row">
+            <div id="drawPileEl" class="card-stack draw-stack" title="Draw Pile">
+              <div class="stack-card"><span>⚖️</span><strong id="drawCountText">17</strong></div>
+              <span class="stack-caption">DRAW</span>
+            </div>
+
+            <div class="election-tracker-compact">
+              <span class="tracker-title">CHAOS</span>
+              <div class="pips-row">
+                <div id="pip1" class="pip">1</div>
+                <div id="pip2" class="pip">2</div>
+                <div id="pip3" class="pip">3</div>
+              </div>
+              <div id="voteTallyPill" class="vote-tally-pill hidden"></div>
+            </div>
+
+            <div id="discardPileEl" class="card-stack discard-stack" title="Discard Pile">
+              <div class="stack-card empty"><strong id="discardCountText">0</strong></div>
+              <span class="stack-caption">DISCARD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radial Player Seats Layer -->
+      <div id="seatsLayer" class="seats-layer"></div>
+
+      <!-- Flying Cards & Effects Layer -->
+      <div id="fxLayer" class="fx-layer"></div>
+    </main>
+
+    <!-- Collapsible Chronicle Drawer (hidden by default for clean board) -->
+    <aside id="logDrawer" class="log-drawer hidden">
+      <div class="log-drawer-head">
+        <h3>📜 Chronicle</h3>
+        <button id="closeLogBtn" class="btn btn-outline btn-sm" type="button">✕</button>
+      </div>
+      <div id="chronicleList" class="chronicle-list"></div>
+    </aside>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/host.js"></script>
+</body>
+</html>

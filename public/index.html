@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Chancellor — Global Couch Party Game</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <main class="portal-wrap">
+    <section class="portal-hero">
+      <span class="badge badge-gold">5–10 Players • Cross-Country • No App Download</span>
+      <h1>SECRET CHANCELLOR</h1>
+      <p>
+        A social deduction party game inspired by <em>Secret Hitler</em> &amp; <em>Gaming Couch</em>.
+        Put <strong>The Plot</strong> on the Main Screen (TV, laptop, or Discord/Zoom stream) while every player
+        controls their secret role, votes, and policies from their phone anywhere in the world.
+      </p>
+    </section>
+
+    <section class="portal-grid">
+      <article class="card portal-card">
+        <h2>🖥️ Host Main Screen</h2>
+        <p>
+          Open on a TV, desktop, or shared screen. Generates a scannable QR code &amp; cross-country invite link.
+          Displays only the public political plot — never secret roles.
+        </p>
+        <a href="/host" class="btn btn-gold btn-lg">Launch Main Screen</a>
+      </article>
+
+      <article class="card portal-card">
+        <h2>📱 Join on Your Phone</h2>
+        <p>
+          Already have a 4-letter Room Code from a friend's Main Screen? Enter it below to open your private
+          pocket dossier and vote controller.
+        </p>
+        <form id="quickJoinForm" class="inline-join-form">
+          <input
+            id="roomCodeInput"
+            class="input-field code-input"
+            type="text"
+            maxlength="4"
+            placeholder="ABCD"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-outline btn-lg">Join</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="card how-it-works">
+      <div class="how-step">
+        <strong>1. Scan or Click Link</strong>
+        <span>Host starts a room on the Main Screen. Friends in any country scan the QR code or open the invite link.</span>
+      </div>
+      <div class="how-step">
+        <strong>2. Secret Dossier on Phone</strong>
+        <span>Your phone secretly assigns Liberal, Fascist, or Hitler. Hold to peek so no one sees your screen.</span>
+      </div>
+      <div class="how-step">
+        <strong>3. Plot on the Main Screen</strong>
+        <span>Nominations, Ja/Nein ballot reveals, Policy Tracks, Chaos, and Executions unfold live on the shared board.</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('quickJoinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (code.length >= 3) {
+        window.location.href = '/join/' + encodeURIComponent(code);
+      }
+    });
+  </script>
+</body>
+</html>

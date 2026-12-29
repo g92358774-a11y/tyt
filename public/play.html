@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phone Controller — Secret Chancellor</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+  <link rel="stylesheet" href="/shared/play.css" />
+</head>
+<body>
+  <div class="phone-shell">
+    <!-- JOIN VIEW -->
+    <section id="joinView" class="card join-card">
+      <div style="text-align:center;">
+        <span class="badge badge-gold">📱 Phone Controller</span>
+        <h1 style="margin-top:10px;">Join Chamber</h1>
+        <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.9rem;">
+          The plot unfolds on the Main Screen. Your secrets live here.
+        </p>
+      </div>
+
+      <form id="joinForm" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field-group">
+          <label for="joinRoomCode">Room Code</label>
+          <input
+            id="joinRoomCode"
+            class="input-field code-input"
+            type="text"
+            maxlength="4"
+            placeholder="ABCD"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="joinName">Your Name</label>
+          <input
+            id="joinName"
+            class="input-field"
+            type="text"
+            maxlength="18"
+            placeholder="Enter your name"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="joinCountry">Your Country / Flag</label>
+          <select id="joinCountry" class="input-field">
+            <option value="🌍">🌍 Global / Other</option>
+            <option value="🇺🇸">🇺🇸 United States</option>
+            <option value="🇬🇧">🇬🇧 United Kingdom</option>
+            <option value="🇮🇳">🇮🇳 India</option>
+            <option value="🇨🇦">🇨🇦 Canada</option>
+            <option value="🇦🇺">🇦🇺 Australia</option>
+            <option value="🇩🇪">🇩🇪 Germany</option>
+            <option value="🇫🇷">🇫🇷 France</option>
+            <option value="🇯🇵">🇯🇵 Japan</option>
+            <option value="🇰🇷">🇰🇷 South Korea</option>
+            <option value="🇧🇷">🇧🇷 Brazil</option>
+            <option value="🇲🇽">🇲🇽 Mexico</option>
+            <option value="🇪🇸">🇪🇸 Spain</option>
+            <option value="🇮🇹">🇮🇹 Italy</option>
+            <option value="🇳🇱">🇳🇱 Netherlands</option>
+            <option value="🇸🇪">🇸🇪 Sweden</option>
+            <option value="🇸🇬">🇸🇬 Singapore</option>
+            <option value="🇦🇪">🇦🇪 UAE</option>
+            <option value="🇳🇬">🇳🇬 Nigeria</option>
+            <option value="🇿🇦">🇿🇦 South Africa</option>
+          </select>
+        </div>
+
+        <button id="joinSubmitBtn" type="submit" class="btn btn-gold btn-lg">
+          Enter Chamber
+        </button>
+        <p id="joinError" style="color:#ff8a8c;font-size:0.86rem;margin:0;text-align:center;" class="hidden"></p>
+      </form>
+    </section>
+
+    <!-- CONTROLLER VIEW -->
+    <section id="controllerView" class="hidden" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+      <header class="card phone-topbar">
+        <div class="phone-identity">
+          <span id="topFlag">🌍</span>
+          <span id="topName" class="name">Player</span>
+          <span id="topStatusBadge" class="badge badge-gold hidden"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="topRoomCode" class="badge badge-muted">----</span>
+          <button id="leaveRoomBtn" class="btn btn-outline btn-sm" type="button" title="Switch room">Exit</button>
+        </div>
+      </header>
+
+      <!-- Live Voice Chat Bar -->
+      <div id="voiceBar" class="card voice-bar">
+        <div class="voice-bar-left">
+          <span id="voiceStatusDot" class="voice-dot"></span>
+          <span id="voiceStatusText" class="voice-label">Voice Off</span>
+        </div>
+        <div class="voice-bar-actions">
+          <button id="voiceJoinBtn" class="btn btn-gold btn-sm" type="button">🎙️ Join Voice</button>
+          <button id="voiceMuteBtn" class="btn btn-outline btn-sm hidden" type="button">🎤 Mic On</button>
+          <button id="voiceLeaveBtn" class="btn btn-outline btn-sm hidden" type="button">Leave</button>
+        </div>
+      </div>
+
+      <!-- Mini Score Strip (visible once game starts) -->
+      <div id="miniPlotStrip" class="mini-plot-strip hidden">
+        <div class="mini-stat">
+          <div class="label">Liberal</div>
+          <div id="miniLib" class="val lib">0/5</div>
+        </div>
+        <div class="mini-stat">
+          <div class="label">Fascist</div>
+          <div id="miniFasc" class="val fasc">0/6</div>
+        </div>
+        <div class="mini-stat">
+          <div class="label">Chaos</div>
+          <div id="miniChaos" class="val chaos">0/3</div>
+        </div>
+      </div>
+
+      <!-- Secret Dossier (Tap to Reveal / Hide) -->
+      <div id="dossierCard" class="dossier-card hidden">
+        <button id="dossierToggleBtn" class="dossier-trigger" type="button">
+          <span class="dossier-trigger-title">
+            <span>🕵️</span>
+            <span id="dossierToggleLabel">Secret Dossier (Tap to Reveal)</span>
+          </span>
+          <span id="dossierEye" class="badge badge-gold">Show</span>
+        </button>
+        <div id="dossierBody" class="dossier-secret-body hidden">
+          <div id="roleBanner" class="role-banner">
+            <div id="roleNameText" class="role-name">---</div>
+            <div id="rolePartyText" class="role-party">---</div>
+          </div>
+          <div id="teammatesBox" class="intel-box hidden">
+            <strong>Known Allies</strong>
+            <div id="teammatesList"></div>
+          </div>
+          <div id="investigationsBox" class="intel-box hidden">
+            <strong>Your Secret Investigations</strong>
+            <div id="investigationsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Context-sensitive Action Deck -->
+      <main id="actionDeck" class="card action-deck"></main>
+    </section>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/play.js"></script>
+</body>
+</html>
