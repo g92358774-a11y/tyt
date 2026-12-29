@@ -2,6 +2,7 @@ const RTC_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
   ],
 };
 
@@ -14,14 +15,36 @@ export function createVoiceClient(socket, onStateChange) {
   let audioCtx = null;
   let meterInterval = null;
   let lastSpeaking = false;
+  let lastConnectionIssue = null;
 
-  const peers = new Map(); // peerId -> { pc, audioEl, makingOffer }
+  // Keep offscreen (not display:none) so mobile browsers don't suspend <audio>
   const audioContainer = document.createElement('div');
-  audioContainer.style.display = 'none';
+  audioContainer.style.cssText =
+    'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
   document.body.appendChild(audioContainer);
 
+  const peers = new Map(); // peerId -> { pc, audioEl, makingOffer, pendingCandidates }
   let voicePeersList = [];
   let speakingPeersList = [];
+
+  function resumeBlockedAudio() {
+    for (const entry of peers.values()) {
+      if (entry.audioEl.srcObject && entry.audioEl.paused) {
+        entry.audioEl.play().catch(() => {});
+      }
+    }
+  }
+
+  document.addEventListener('pointerdown', resumeBlockedAudio, { passive: true });
+
+  function getConnectedPeerCount() {
+    let count = 0;
+    for (const entry of peers.values()) {
+      const s = entry.pc.connectionState || entry.pc.iceConnectionState;
+      if (s === 'connected' || s === 'completed') count += 1;
+    }
+    return count;
+  }
 
   function notify() {
     onStateChange({
@@ -31,6 +54,9 @@ export function createVoiceClient(socket, onStateChange) {
       speaking: lastSpeaking,
       voicePeers: voicePeersList,
       speakingPeers: speakingPeersList,
+      connectedPeers: getConnectedPeerCount(),
+      totalOtherPeers: peers.size,
+      connectionIssue: lastConnectionIssue,
     });
   }
 
@@ -49,9 +75,15 @@ export function createVoiceClient(socket, onStateChange) {
 
   function startSpeakingDetector(stream) {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 512;
@@ -59,6 +91,9 @@ export function createVoiceClient(socket, onStateChange) {
       const data = new Uint8Array(analyser.frequencyBinCount);
 
       meterInterval = setInterval(() => {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
         if (!active || muted || listenOnly) {
           if (lastSpeaking) {
             lastSpeaking = false;
@@ -71,13 +106,13 @@ export function createVoiceClient(socket, onStateChange) {
         let sum = 0;
         for (let i = 0; i < data.length; i++) sum += data[i];
         const avg = sum / data.length;
-        const speakingNow = avg > 18;
+        const speakingNow = avg > 9;
         if (speakingNow !== lastSpeaking) {
           lastSpeaking = speakingNow;
           socket.emit('voice:speaking', { speaking: speakingNow });
           notify();
         }
-      }, 150);
+      }, 140);
     } catch {
       // Speaking indicator optional if Web Audio blocked
     }
@@ -91,8 +126,22 @@ export function createVoiceClient(socket, onStateChange) {
     } catch {
       // ignore
     }
+    entry.audioEl.srcObject = null;
     entry.audioEl.remove();
     peers.delete(peerId);
+    notify();
+  }
+
+  async function flushCandidates(entry) {
+    if (!entry.pc.remoteDescription) return;
+    while (entry.pendingCandidates.length > 0) {
+      const cand = entry.pendingCandidates.shift();
+      try {
+        await entry.pc.addIceCandidate(cand);
+      } catch {
+        // ignore stale candidate
+      }
+    }
   }
 
   async function ensurePeerConnection(peerId, shouldOffer) {
@@ -104,7 +153,12 @@ export function createVoiceClient(socket, onStateChange) {
     audioEl.playsInline = true;
     audioContainer.appendChild(audioEl);
 
-    const entry = { pc, audioEl, makingOffer: false };
+    const entry = {
+      pc,
+      audioEl,
+      makingOffer: false,
+      pendingCandidates: [],
+    };
     peers.set(peerId, entry);
 
     if (localStream) {
@@ -118,31 +172,52 @@ export function createVoiceClient(socket, onStateChange) {
     };
 
     pc.ontrack = (event) => {
-      if (event.streams && event.streams[0]) {
-        audioEl.srcObject = event.streams[0];
-        audioEl.play().catch(() => {});
-      }
+      const stream =
+        event.streams && event.streams[0]
+          ? event.streams[0]
+          : new MediaStream([event.track]);
+      audioEl.srcObject = stream;
+      audioEl.play().catch(() => {});
     };
 
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+      const st = pc.connectionState;
+      if (st === 'failed') {
+        lastConnectionIssue = 'NAT/Firewall blocked direct audio';
         cleanupPeer(peerId);
+      } else if (st === 'closed') {
+        cleanupPeer(peerId);
+      } else {
+        if (st === 'connected') lastConnectionIssue = null;
+        notify();
       }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      const ice = pc.iceConnectionState;
+      if (ice === 'connected' || ice === 'completed') {
+        lastConnectionIssue = null;
+      }
+      notify();
     };
 
     if (shouldOffer) {
       try {
         entry.makingOffer = true;
-        await pc.setLocalDescription();
+        const offer = await pc.createOffer({ offerToReceiveAudio: true });
+        await pc.setLocalDescription(offer);
         socket.emit('voice:signal', {
           toPlayerId: peerId,
           description: pc.localDescription,
         });
+      } catch {
+        // ignore transient error
       } finally {
         entry.makingOffer = false;
       }
     }
 
+    notify();
     return entry;
   }
 
@@ -176,16 +251,23 @@ export function createVoiceClient(socket, onStateChange) {
         if (offerCollision && !polite) {
           return;
         }
-        await pc.setRemoteDescription(description);
+        await pc.setRemoteDescription(new RTCSessionDescription(description));
+        await flushCandidates(entry);
         if (description.type === 'offer') {
-          await pc.setLocalDescription();
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
           socket.emit('voice:signal', {
             toPlayerId: fromPlayerId,
             description: pc.localDescription,
           });
         }
       } else if (candidate) {
-        await pc.addIceCandidate(candidate);
+        const iceCand = new RTCIceCandidate(candidate);
+        if (pc.remoteDescription && pc.remoteDescription.type) {
+          await pc.addIceCandidate(iceCand);
+        } else {
+          entry.pendingCandidates.push(iceCand);
+        }
       }
     } catch {
       // Ignore transient signaling races
@@ -198,8 +280,21 @@ export function createVoiceClient(socket, onStateChange) {
       return {
         error: window.isSecureContext
           ? 'Microphone not supported on this browser.'
-          : 'Phone mic requires HTTPS (use your public tunnel/cloud URL).',
+          : 'Phone mic requires HTTPS (open the HTTPS link, not http://).',
       };
+    }
+
+    // Create & unlock AudioContext synchronously inside user gesture
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        audioCtx = new AC();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    } catch {
+      audioCtx = null;
     }
 
     try {
@@ -212,11 +307,16 @@ export function createVoiceClient(socket, onStateChange) {
         video: false,
       });
     } catch {
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
       return { error: 'Microphone permission denied.' };
     }
 
     myPlayerId = playerId;
     active = true;
+    lastConnectionIssue = null;
     applyTrackMute();
     startSpeakingDetector(localStream);
 
@@ -241,6 +341,7 @@ export function createVoiceClient(socket, onStateChange) {
     if (!active && !localStream) return;
     active = false;
     lastSpeaking = false;
+    lastConnectionIssue = null;
     if (meterInterval) {
       clearInterval(meterInterval);
       meterInterval = null;

@@ -59,10 +59,17 @@ const voiceClient = createVoiceClient(socket, (v) => {
   voiceStatusDot.className = 'voice-dot';
   if (v.active) {
     voiceStatusDot.classList.add(v.speaking ? 'speaking' : 'live');
-    const peerCount = v.voicePeers.length;
-    voiceStatusText.textContent = v.listenOnly
-      ? `Listen-only (${peerCount} in voice)`
-      : `Voice Live (${peerCount} in voice)`;
+    if (v.connectionIssue) {
+      voiceStatusText.textContent = v.connectionIssue;
+    } else if (v.listenOnly) {
+      voiceStatusText.textContent = `Listen-only (${v.connectedPeers}/${v.totalOtherPeers} audio)`;
+    } else if (v.totalOtherPeers === 0) {
+      voiceStatusText.textContent = v.speaking ? 'Speaking • Waiting for others' : 'Mic Live • Waiting for others';
+    } else if (v.connectedPeers < v.totalOtherPeers) {
+      voiceStatusText.textContent = `Connecting audio (${v.connectedPeers}/${v.totalOtherPeers})…`;
+    } else {
+      voiceStatusText.textContent = `Voice Live (${v.connectedPeers} connected)`;
+    }
   } else {
     voiceStatusText.textContent = 'Voice Off';
   }

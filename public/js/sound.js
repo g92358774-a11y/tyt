@@ -1,6 +1,27 @@
 let audioCtx = null;
 let soundEnabled = true;
 let narratorEnabled = true;
+let cachedVoices = [];
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  const loadVoices = () => {
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+  };
+  loadVoices();
+  window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      getCtx();
+      try {
+        window.speechSynthesis.resume();
+      } catch {
+        // ignore
+      }
+    },
+    { once: true, passive: true }
+  );
+}
 
 function getCtx() {
   if (!soundEnabled) return null;
@@ -35,9 +56,9 @@ export function isNarratorEnabled() {
 
 function pickVoice() {
   if (!('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
+  const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices() || [];
   return (
-    voices.find((v) => /en[-_](GB|US)/i.test(v.lang) && /natural|google|daniel|aria|guy/i.test(v.name)) ||
+    voices.find((v) => v.localService && /^en/i.test(v.lang)) ||
     voices.find((v) => /^en/i.test(v.lang)) ||
     voices[0] ||
     null
@@ -47,14 +68,18 @@ function pickVoice() {
 export function speakAnnouncement(text) {
   if (!narratorEnabled || !text || !('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
     const utt = new SpeechSynthesisUtterance(text);
     const voice = pickVoice();
     if (voice) utt.voice = voice;
     utt.rate = 1.03;
-    utt.pitch = 0.94;
-    utt.volume = 0.92;
-    window.speechSynthesis.speak(utt);
+    utt.pitch = 0.95;
+    utt.volume = 0.95;
+    synth.resume();
+    synth.speak(utt);
   } catch {
     // Ignore speech synthesis errors on restricted browsers
   }
